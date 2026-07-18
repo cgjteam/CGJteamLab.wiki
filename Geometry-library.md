@@ -1,91 +1,87 @@
-# Geometry Library
+# GeometryBase Reference
 
-The CGJteam Lab Geometry Library is a Lean 4 library for formal synthetic Euclidean geometry.
+## Introduction
 
-Its primary objective is not merely to formalize individual theorems, but to provide a reusable collection of geometric definitions, lemmas and theorems that can serve as infrastructure for larger formal developments.
+**GeometryBase Reference** is a mathematical companion to `GeometryBase.lean`.
 
-Unlike many geometry formalizations, the project is developed incrementally. New mathematical results are introduced only when required by concrete formal proofs, and every new component is intended to remain reusable.
+Its purpose is to explain the geometric meaning of the public declarations of the library using standard mathematical notation while preserving the original Lean argument names.
 
----
-
-## Design Principles
-
-The library follows several guiding principles.
-
-- minimal primitive assumptions;
-- reusable definitions and lemmas;
-- modular organization;
-- compatibility during refactoring;
-- gradual elimination of axioms.
-
-Whenever possible, axioms are replaced by formally verified theorems without changing the public interface of the library.
+The reference follows the logical structure of the library.
 
 ---
 
-## Current Structure
+# Primitive Relations
 
-The library is organized into independent modules.
+The primitive geometric relations provided by the `Geometry` structure.
 
-### Core Geometry
-
-Contains the primitive geometric objects and relations.
-
-Examples include
-
-- Point
-- Collinear
-- Parallel
-- Congruent
-- Between
+| Lean Relation | Arguments | Geometry | Meaning |
+|---------------|-----------|----------|---------|
+| `Collinear` | `A B C` | `Col(A,B,C)` | Points `A`, `B` and `C` are collinear. |
+| `Parallel` | `A B C D` | `AB ∥ CD` | Lines `AB` and `CD` are parallel. |
+| `Congruent` | `A B C D` | `AB ≅ CD` | Segments `AB` and `CD` are congruent. |
+| `Between` | `A B C` | `A-B-C` | Point `B` lies between `A` and `C`. |
 
 ---
 
-### Derived Definitions
+# Derived Definitions
 
-Higher-level geometric concepts built from primitive relations.
+Definitions constructed from the primitive relations.
 
-Examples include
-
-- IsMidpoint
-- IsMedian
-- IsParallelogram
-
----
-
-### Theorem Modules
-
-Mathematical results are grouped into dedicated modules.
-
-Current examples include
-
-- Midsegment Theorem
-- Parallelogram properties
-- Finlay proof components
-
-Future modules will cover additional topics as the library grows.
+| Lean Definition | Arguments | Geometry | Meaning |
+|-----------------|-----------|----------|---------|
+| `IsMidpoint` | `M A B` | `M ∈ AB`, `MA ≅ MB` | `M` is the midpoint of segment `AB`. |
+| `IsMedian` | `A B C D` | `D` midpoint of `BC`, `AD` median | `AD` is a median of triangle `ABC`. |
+| `IsParallelogram` | `A B C D` | `AB ∥ CD`, `BC ∥ AD` | Quadrilateral `ABCD` is a parallelogram. |
+| `OppositeSidesCongruent` | `A B C D` | `AB ≅ CD`, `BC ≅ AD` | Opposite sides are congruent. |
+| `OppositeAnglesCongruent` | `A B C D` | Opposite angles congruent | Opposite angles are congruent. |
 
 ---
 
-## Refactoring Strategy
+# Structures
 
-The library is currently evolving from an axiomatic framework toward a fully verified formal development.
+Supporting structures used by the library.
 
-The adopted workflow is
-
-1. identify an axiom,
-2. develop a formal proof,
-3. introduce only the necessary auxiliary lemmas,
-4. preserve the existing API,
-5. remove the axiom.
-
-This strategy allows the library to remain stable while continuously reducing its axiomatic core.
+| Lean Structure | Purpose |
+|----------------|---------|
+| `Geometry` | Primitive geometry interface. |
+| `SASResult` | Collection of conclusions of the SAS congruence theorem. |
 
 ---
 
-## Current Status
+# Axioms
 
-The first axiom has already been successfully eliminated.
+Primitive assumptions currently used by the library.
 
-Further refactoring will continue using the same methodology.
+| Lean Axiom | Arguments | Geometry | Meaning |
+|------------|-----------|----------|---------|
+| `CollinearRotate` | `A B C` | `Col(A,B,C) ⇒ Col(A,C,B)` | Cyclic permutation preserves collinearity. |
+| `CollinearSymmetry` | `A B C` | `Col(A,B,C) ⇒ Col(C,B,A)` | Reversing the order preserves collinearity. |
+| `CongruentSymmetry` | `A B C D` | `AB ≅ CD ⇒ CD ≅ AB` | Congruence is symmetric. |
+| `CongruentReverseLeft` | `A B C D` | `AB ≅ CD ⇒ BA ≅ CD` | Reverse the first segment. |
+| `CongruentReverseRight` | `A B C D` | `AB ≅ CD ⇒ AB ≅ DC` | Reverse the second segment. |
+| `CongruentReverseBoth` | `A B C D` | `AB ≅ CD ⇒ BA ≅ DC` | Reverse both segments. |
+| `parallel_collinear_left` | `A B C D E` | `AB ∥ CD`, `E ∈ AB ⇒ EB ∥ CD` | Replace one endpoint by a collinear point. |
+| `parallel_collinear_right` | `A B C D E` | `AB ∥ CD`, `E ∈ CD ⇒ AB ∥ CE` | Replace one endpoint on the second line. |
+| `ParallelogramRecognition` | `A B C E F G P` | `BP ∥ CG`, `PC ∥ BG ⇒ BPCG` parallelogram | Recognition criterion for a parallelogram. |
+| `AA_similarity` | `A B C D E F` | *(see declaration)* | Angle-Angle similarity criterion. |
 
-The long-term objective is a reusable Lean 4 geometry library supported by the smallest possible collection of primitive assumptions.
+---
+
+# Theorems
+
+Declarations formally proved within the library.
+
+| Lean Theorem | Arguments | Geometry | Meaning |
+|--------------|-----------|----------|---------|
+| `MidpointSymmetry` | `M A B` | midpoint(`AB`) ⇒ midpoint(`BA`) | Symmetry of the midpoint relation. |
+| `MidsegmentTheorem` | `A B C D E` | `D`,`E` midpoints ⇒ `DE ∥ AB` | Midsegment theorem. |
+| `ParallelogramOppositeSidesCongruent` | `A B C D` | `ABCD` parallelogram ⇒ `AB ≅ CD`, `BC ≅ AD` | Opposite sides of a parallelogram are congruent. |
+| `ParallelogramOppositeAnglesCongruent` | `A B C D` | `ABCD` parallelogram ⇒ opposite angles congruent | Opposite angles of a parallelogram are congruent. |
+
+---
+
+## Maintenance
+
+This page should always reflect the current version of `GeometryBase.lean`.
+
+Each public declaration should appear exactly once in the appropriate section.

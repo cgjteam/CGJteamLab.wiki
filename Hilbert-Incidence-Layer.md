@@ -1,32 +1,26 @@
 # Hilbert Incidence Layer
 
-The Hilbert Incidence Layer introduces a new logical foundation for the Geometry library.
+The Hilbert Incidence Layer provides the logical foundation for incidence geometry within the CGJteam Geometry Library.
 
-Its primary goal is to separate primitive geometric objects from derived geometric concepts by replacing primitive collinearity with an incidence-based definition inspired by Hilbert's axioms.
+Its purpose is to separate primitive geometric objects from derived geometric concepts by introducing a dedicated incidence layer based on Hilbert's incidence axioms.
 
 ---
 
-# Motivation
+# Design Goals
 
-The original version of the library treated collinearity as a primitive relation stored directly in the geometry object.
+The incidence layer has three primary objectives.
 
-```lean
-structure Geo where
-  Point : Type u
-  Collinear : Point -> Point -> Point -> Prop
-```
+- Minimize the logical kernel of the geometry library.
+- Replace primitive geometric relations with formal definitions whenever possible.
+- Preserve backward compatibility of the public geometry API.
 
-Although convenient, this design merged two different logical levels.
-
-From the viewpoint of axiomatic geometry, points and lines are primitive objects, while collinearity is a derived notion stating that three points belong to the same line.
-
-The purpose of this refactoring was to make this distinction explicit.
+The incidence layer is intentionally independent of metric concepts such as congruence, angles or distances.
 
 ---
 
 # Geometry Core
 
-The geometry kernel was simplified to contain only primitive geometric objects.
+The geometry kernel contains only primitive geometric objects.
 
 ```lean
 structure Geo where
@@ -34,15 +28,13 @@ structure Geo where
   Line  : Type u
 ```
 
-No geometric relations are built directly into the core structure.
-
-The Geometry Core now serves only as the minimal container for primitive objects.
+No geometric relations are built into the core.
 
 ---
 
 # Primitive Incidence
 
-The incidence relation is introduced through a typeclass.
+Incidence is introduced by the typeclass
 
 ```lean
 class HilbertIncidence where
@@ -52,17 +44,13 @@ class HilbertIncidence where
     Prop
 ```
 
-This relation becomes the only primitive geometric relation required for the incidence layer.
-
-Different models of geometry may provide different implementations of this class.
+Different geometric models may provide different implementations of this interface.
 
 ---
 
-# Defining Collinearity
+# Derived Collinearity
 
-Collinearity is no longer primitive.
-
-Instead it is defined as the existence of a line passing through the three points.
+Collinearity is defined from incidence.
 
 ```lean
 def PrimCollinear
@@ -74,36 +62,34 @@ def PrimCollinear
     OnLine C l
 ```
 
-The public interface continues to expose
+The Geometry Library exposes
 
 ```lean
 Collinear Geo A B C
 ```
 
-which is now simply an abbreviation for the incidence-based definition.
+as the public interface.
 
-This preserves backward compatibility for all existing developments.
-
----
-
-# Derived Properties
-
-Several properties that were previously postulated as axioms are now ordinary Lean theorems.
-
-Examples include
-
-- symmetry of collinearity,
-- cyclic permutation,
-- rotation,
-- existence of a witnessing line.
-
-These theorems are obtained directly from the existential definition of collinearity and therefore no longer need to be assumed.
+Internally this is an abbreviation for the incidence-based definition.
 
 ---
 
-# Library Architecture
+# Derived Theorems
 
-The current logical structure of the project is
+The following properties are now proved instead of assumed.
+
+- symmetry
+- cyclic permutation
+- rotation
+- existence of a witnessing line
+
+These results follow directly from the existential definition of collinearity.
+
+---
+
+# Current Architecture
+
+The logical architecture is currently
 
 ```
 GeometryCore
@@ -118,50 +104,38 @@ Synthetic Geometry
 where
 
 - `GeometryCore` defines primitive objects,
-- `HilbertAxioms` introduces primitive incidence,
-- `GeometryBase` defines derived concepts and reusable interfaces,
+- `HilbertAxioms` defines primitive incidence,
+- `GeometryBase` introduces reusable geometric concepts,
 - higher layers contain synthetic geometry and formal proofs.
 
 ---
 
-# Migration
+# Current Status
 
-The incidence refactoring required migration of the complete dependency chain.
+The incidence layer has been fully integrated into the existing project.
 
-```
-GeometryCore
-        ↓
-HilbertAxioms
-        ↓
-GeometryBase
-        ↓
-MidsegmentParallel
-        ↓
-FinlayProof
-```
+The migration has been completed for
 
-After adapting the interfaces, the complete formal verification of Finlay's proof compiled successfully on the new architecture.
+- GeometryCore
+- HilbertAxioms
+- GeometryBase
+- MidsegmentParallel
+- FinlayProof
 
-No mathematical arguments required modification.
-
-Only the logical organization of the library changed.
+The complete Finlay formalization compiles on top of the new incidence architecture.
 
 ---
 
-# Significance
+# Future Development
 
-This is the first architectural refactoring of the project.
+The Hilbert Incidence Layer is the first step toward a fully layered axiomatic geometry library.
 
-Instead of adding new mathematical results, it reduces the logical kernel of the Geometry library while preserving all existing formal developments.
+Future work will extend this approach to
 
-The refactoring demonstrates that the public API can remain stable even when the underlying logical foundations become simpler.
+- order axioms,
+- betweenness,
+- congruence,
+- parallelism,
+- transformations,
 
----
-
-# Future Work
-
-The incidence layer establishes the methodology for future development.
-
-The long-term objective is to continue replacing temporary axioms with formally verified Lean theorems derived from increasingly smaller collections of primitive assumptions.
-
-Rather than constructing a new axiomatic geometry from scratch, the project studies the minimal logical dependencies required by classical synthetic proofs and gradually rebuilds the library around those dependencies.
+while preserving the public API of the Geometry Library.

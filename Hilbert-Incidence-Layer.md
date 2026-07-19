@@ -2,15 +2,72 @@
 
 The `HilbertAxioms` module introduces the first axiomatic layer of the Geometry library.
 
-Its purpose is to replace primitive collinearity by an incidence-based definition while preserving the public interface of the geometry library. The module provides the minimal logical infrastructure required to derive elementary properties of collinear points from point-line incidence.
+Its primary purpose is to separate primitive geometric notions from derived concepts by introducing an explicit point-line incidence relation. Instead of treating collinearity as a primitive relation, the library derives it from incidence in the spirit of Hilbert's axioms.
+
+This refactoring reduces the logical kernel of the library while preserving the public API used by higher-level developments. Existing modules such as `GeometryBase`, `MidsegmentParallel`, and `FinlayProof` continue to work without modification.
 
 The library is organized into the following sections.
 
 ---
 
+# Motivation
+
+The original version of the Geometry library contained a primitive ternary relation
+
+```lean
+Collinear : Point → Point → Point → Prop
+```
+
+Although convenient, this relation hides a more fundamental geometric concept: three points are collinear because they lie on a common line.
+
+The Hilbert Incidence Layer makes this structure explicit by introducing a primitive point-line incidence relation. Collinearity then becomes a derived notion rather than an independent primitive predicate.
+
+Besides being mathematically more natural, this approach allows elementary properties of collinearity to be proved directly from the definition instead of being introduced as separate axioms.
+
+---
+
+# Mathematical Background
+
+In Hilbert's incidence axioms, the primitive concepts are
+
+- points,
+- lines,
+- incidence between a point and a line.
+
+Collinearity is not a primitive notion. It is defined by the existence of a line containing the three points.
+
+This idea is captured directly in Lean by
+
+```lean
+PrimCollinear A B C :=
+  ∃ l,
+    OnLine A l ∧
+    OnLine B l ∧
+    OnLine C l
+```
+
+Once collinearity is defined in this way, elementary properties such as symmetry, rotation and cyclic permutation become immediate consequences of the existential witness.
+
+---
+
+# Design Philosophy
+
+The Hilbert Incidence Layer illustrates the general design philosophy of the Geometry library.
+
+Whenever possible,
+
+- primitive notions are replaced by derived definitions,
+- auxiliary axioms are replaced by formal Lean proofs,
+- the logical kernel is reduced,
+- the external API remains unchanged.
+
+This approach keeps the foundations of the library as small as possible while preserving compatibility with existing developments.
+
+---
+
 # Primitive Objects
 
-The primitive geometric objects introduced by the geometry kernel.
+The primitive geometric objects.
 
 | Object | Meaning |
 |--------|---------|
@@ -27,32 +84,38 @@ The primitive incidence relation.
 |----------|---------|
 | `OnLine` | Point `A` is incident with line `l`. |
 
+Unlike the previous version of the library, collinearity is **not** introduced as a primitive relation.
+
 ---
 
 # Derived Definitions
 
-Definitions built directly from the primitive incidence relation.
+Definitions built directly from incidence.
 
 | Definition | Geometry | Meaning |
 |------------|----------|---------|
-| `PrimCollinear` | `∃ l, OnLine A l ∧ OnLine B l ∧ OnLine C l` | Three points are collinear whenever they are incident with a common line. |
+| `PrimCollinear` | `∃ l, OnLine A l ∧ OnLine B l ∧ OnLine C l` | Three points are collinear iff they lie on a common line. |
+
+This definition becomes the logical foundation of the public `Collinear` relation used throughout the Geometry library.
 
 ---
 
 # Constructors
 
-Basic constructors and eliminators for incidence-based collinearity.
+Basic constructors associated with incidence-based collinearity.
 
 | Declaration | Meaning |
 |-------------|---------|
 | `PrimCollinear.mk` | Constructs a proof of collinearity from a witnessing line. |
 | `PrimCollinear.exists_line` | Extracts the witnessing line from a proof of collinearity. |
 
+Together these declarations provide the introduction and elimination principles for `PrimCollinear`.
+
 ---
 
 # Collinearity
 
-Elementary properties proved directly from the definition of `PrimCollinear`.
+Elementary properties proved directly from the definition.
 
 | Declaration | Geometry | Meaning |
 |-------------|----------|---------|
@@ -60,6 +123,8 @@ Elementary properties proved directly from the definition of `PrimCollinear`.
 | `PrimCollinearSwap` | `Col(A,B,C) ⇒ Col(B,A,C)` | Swapping the first two points preserves collinearity. |
 | `PrimCollinearCycle` | `Col(A,B,C) ⇒ Col(B,C,A)` | Cyclic permutation preserves collinearity. |
 | `PrimCollinearSymm` | `Col(A,B,C) ⇒ Col(C,B,A)` | Reversing the order preserves collinearity. |
+
+Unlike the original library, these are no longer primitive assumptions. They are ordinary Lean theorems obtained by unpacking the common incident line.
 
 ---
 
@@ -69,16 +134,20 @@ The incidence layer provides the logical foundation of `GeometryBase`.
 
 | GeometryBase | Hilbert Incidence Layer | Meaning |
 |--------------|-------------------------|---------|
-| Primitive relation `Collinear` | Derived definition `PrimCollinear` | Collinearity is defined from incidence rather than introduced as a primitive relation. |
-| `CollinearRotate` | `PrimCollinearRotate` | Rotation becomes a theorem instead of a primitive assumption. |
-| `CollinearSymmetry` | `PrimCollinearSymm` | Symmetry is proved directly from the existential definition. |
-| Primitive ternary relation | Primitive binary incidence relation | The logical kernel is reduced by replacing a primitive relation with a derived definition. |
+| Primitive `Collinear` relation | Derived `PrimCollinear` | Collinearity is defined from incidence. |
+| `CollinearRotate` | `PrimCollinearRotate` | Derived theorem. |
+| `CollinearSymmetry` | `PrimCollinearSymm` | Derived theorem. |
+| Primitive ternary predicate | Primitive binary incidence relation | Simpler logical kernel. |
+
+From the perspective of users of the Geometry library, nothing changes. Existing proofs continue to use the familiar `Collinear` interface.
+
+Internally, however, the logical foundations become closer to classical axiomatic geometry.
 
 ---
 
 # Library Architecture
 
-The incidence layer forms the foundation of the synthetic geometry library.
+The current dependency structure is
 
 ```
 GeometryCore
@@ -92,22 +161,16 @@ MidsegmentParallel
 FinlayProof
 ```
 
-The public API exposed by `GeometryBase` remains unchanged, allowing higher-level developments to compile without modification.
+The Hilbert Incidence Layer serves as the bridge between the primitive geometry kernel and the higher-level synthetic developments.
 
 ---
 
-# Mathematical Commentary
+# Discussion
 
-Classical axiomatic geometry distinguishes between primitive and derived concepts. In Hilbert's incidence axioms, the primitive notions are points, lines and the incidence relation between them. Collinearity is not introduced as an independent primitive predicate; instead, it is defined by the existence of a line incident with the given points.
+The introduction of the Hilbert Incidence Layer represents the first architectural refactoring of the Geometry library.
 
-The `HilbertAxioms` module follows this mathematical viewpoint. Rather than assuming a primitive ternary relation for collinearity, it derives collinearity from the primitive incidence relation `OnLine`. As a consequence, elementary properties such as symmetry, cyclic permutation and rotation become ordinary Lean theorems obtained by unpacking the witnessing line.
+Rather than adding new mathematical results, it reorganizes the logical foundations of the project. A primitive geometric relation has been replaced by a mathematically equivalent derived definition, while preserving every higher-level formal development.
 
-From the perspective of formalization, this represents a reduction of the logical kernel of the geometry library. A primitive geometric relation has been replaced by a derived definition while preserving the external interface expected by `GeometryBase` and the complete formalization of Finlay's proof. This demonstrates that the incidence layer is sufficient to support the current synthetic development without introducing additional primitive assumptions.
+This demonstrates a methodology that will guide future development of the library: whenever possible, primitive notions should be replaced by formally justified definitions, and axioms should be replaced by Lean theorems.
 
----
-
-# Future Development
-
-The current module establishes only the incidence interface and the basic theory of collinearity.
-
-Future work will extend this layer with additional Hilbert-style axiom classes, including order, betweenness and congruence, providing a progressively richer axiomatic foundation while maintaining compatibility with the existing Geometry library.
+The incidence layer is the first completed example of this methodology.

@@ -2,129 +2,117 @@
 
 ## Purpose
 
-The project contains two formal routes to the classical statement that the segment joining two midpoints of a triangle is parallel to the third side.
+This page explains the mathematical content of the Suppes-based alternative to the existing synthetic proof of the Midsegment Theorem. It is not a second implementation of the same code pattern. The two developments reach the same conclusion by different geometric ideas.
 
-The original route, implemented in `MidsegmentParallel.lean`, is synthetic: it uses an auxiliary construction, SAS congruence, a parallelogram criterion and transfer of parallelism along a line.
+The original development proves the theorem through an auxiliary construction, SAS congruence, a parallelogram criterion, and a transfer of parallelism along a collinear line. The alternative development starts from Patrick Suppes' quantifier-free affine geometry, where midpoint and doubling are primitive operations and parallelism is defined only later.
 
-The alternative route, implemented in `MidsegmentParallelSuppes.lean`, begins from Patrick Suppes' quantifier-free axioms for constructive affine geometry. Its point is not to replace the original proof. It makes visible a different logical explanation of the same geometric fact.
+## The theorem to be explained
 
-## The geometric statement
+Let $A,B,C$ be non-collinear points. Let $M$ be the midpoint of $AB$ and $N$ the midpoint of $AC$. The ordinary Midsegment Theorem is
 
-Let (A,B,C) be the vertices of a triangle. Let
+$$
+MN \parallel BC.
+$$
 
-- (M) be the midpoint of (AB), and
-- (N) be the midpoint of (AC).
+The question is why this follows from midpoint algebra alone, without beginning from angles, similarity, or a primitive relation of parallelism.
 
-The Midsegment Theorem states that
+## Suppes' affine primitives
 
-[
-MN parallel BC.
-]
+Suppes uses three primitive notions:
 
-In ordinary synthetic geometry this is often proved by angle chasing or by triangle similarity. Suppes instead treats midpoint formation as a primitive construction and obtains parallelism from a parallelogram configuration.
+- the midpoint operation $a \oplus b$;
+- the doubling operation $a*b$;
+- the ternary collinearity relation $L(a,b,c)$.
 
-## Suppes' language
+The point $a \oplus b$ is the constructed midpoint of $a$ and $b$. The point $a*b$ is the reflection of $a$ in $b$, so $b$ is the midpoint of $a$ and $a*b$.
 
-Suppes begins with three primitive notions:
+The basic midpoint axioms include idempotency, commutativity, cancellation, and bicommutativity. Bicommutativity is the affine identity
 
-- a midpoint operation (a oplus b),
-- a doubling operation (a * b),
-- a ternary collinearity relation (L(a,b,c)).
+$$
+(a \oplus b) \oplus (c \oplus d) = (a \oplus c) \oplus (b \oplus d).
+$$
 
-The operation (a oplus b) is the constructed midpoint of (a) and (b). The point (a * b) is the reflection of (a) through (b), so that (b) is the midpoint of (a) and (a*b).
+It is the algebraic mechanism that replaces a coordinate calculation with midpoint constructions.
 
-A primitive parallelogram is defined by
+## Primitive parallelograms
 
-[
-P(a,b,c,d) quadLongleftrightarrowquad
-T(a,b,c) ;	ext{and}; aoplus c=boplus d,
-]
+Suppes defines a primitive parallelogram by
 
-where (T(a,b,c)) means that the three points are not collinear. Thus the usual picture of a parallelogram is replaced by the equality of the midpoints of its diagonals.
+$$
+P(a,b,c,d) \quad\Longleftrightarrow\quad T(a,b,c) \text{ and } a \oplus c = b \oplus d.
+$$
 
-This is the key affine observation: a parallelogram can be recognized without taking either parallelism or congruence as primitive.
+Here $T(a,b,c)$ means that $a,b,c$ are not collinear. The defining equality says that the diagonals $ac$ and $bd$ have the same midpoint. Thus the parallelogram is recognized through a midpoint invariant, rather than by assuming that opposite sides are parallel.
 
-## Theorem 11
+## What Theorem 11 proves
 
-Suppes' Theorem 11 proves that the midpoint construction inside a triangle forms a primitive parallelogram:
+For a triangle $T(a,b,c)$, Theorem 11 proves
 
-[
-T(a,b,c) ;Longrightarrow;
-Pigl(a,;aoplus b,;boplus c,;aoplus cigr).
-]
+$$
+P\bigl(a, a \oplus b, b \oplus c, a \oplus c\bigr).
+$$
 
-The four vertices are the original vertex (a) and the three side midpoints. In a familiar diagram they form the small parallelogram nested inside the triangle.
+In words: one vertex of the triangle and its three side midpoints form a primitive parallelogram.
 
-The algebraic heart of the argument is the midpoint identity
+There are two genuinely different parts of this claim.
 
-[
-aoplus(boplus c)
- = (aoplus b)oplus(aoplus c).
-]
+### 1. Equality of the diagonal midpoints
 
-It follows from idempotency and the bicommutativity axiom for (oplus). This identity says that the two diagonals of the constructed quadrilateral have the same midpoint.
+The required diagonal equality reduces to
 
-The geometric part establishes that the three midpoint points are not collinear. In the Lean development, this is obtained by the midpoint lifting axiom: if the three midpoint points were collinear, then the original vertices would be collinear as well.
+$$
+(a \oplus b) \oplus (a \oplus c) = a \oplus (b \oplus c).
+$$
 
-Finally, the cyclic permutation property of primitive parallelograms places the vertices in the order used in the statement of Theorem 11.
+To see why, insert the idempotent midpoint $a \oplus a=a$ and apply bicommutativity. This is the exact algebraic content of the familiar affine fact that the midpoint of the segment joining two midpoints is also the midpoint obtained by first taking the midpoint of the remaining side.
 
-## From parallelograms to parallel segments
+### 2. Non-collinearity
 
-Suppes does not make (parallel) primitive. His Definition 3 defines two non-collinear segments as parallel through a primitive parallelogram and a doubling construction. The construction supplies the point needed to complete a local parallelogram.
+A primitive parallelogram also requires a triangle condition. The midpoint lifting axiom says that collinearity of the three constructed midpoint points would lift to collinearity of $a,b,c$. Therefore the original triangle hypothesis rules out the degenerate configuration.
 
-A useful consequence is Theorem 16(vi): opposite sides of a primitive parallelogram are parallel in Suppes' sense.
+Finally, the cyclic permutation theorem for primitive parallelograms puts the constructed vertices in the order used by Theorem 11.
 
-For the midsegment statement, apply Theorem 11 to the cyclically ordered triangle ((B,C,A)). This yields the primitive parallelogram
+## From Theorem 11 to the line of midpoints
 
-[
-Pigl(B,;Boplus C,;Aoplus C,;Aoplus Bigr).
-]
+Suppes defines parallel segments only after primitive parallelograms have been introduced. Definition 3 uses a local parallelogram and the doubling operation. Theorem 16(vi) then states, in particular, that opposite sides of a primitive parallelogram are parallel in this derived sense.
 
-One pair of opposite sides is therefore
+Apply Theorem 11 not to $(A,B,C)$, but to the cyclically reordered triangle $(B,C,A)$. It gives
 
-[
-B(Boplus C)
-quad	ext{and}quad
-(Aoplus C)(Aoplus B).
-]
+$$
+P\bigl(B, B \oplus C, A \oplus C, A \oplus B\bigr).
+$$
 
-The first segment lies on the line (BC); the second is the same midsegment as ((Aoplus B)(Aoplus C)), with its endpoints reversed. Transferring parallelism along the collinear line (B,C,Boplus C), and then reversing endpoints when necessary, gives
+The opposite sides include $B(B \oplus C)$ and $(A \oplus C)(A \oplus B)$. The first lies on the line $BC$. The second is the line of midpoints, with its endpoints reversed. Consequently, after transferring parallelism along the collinear points $B,C,B\oplus C$ and reversing endpoints, we obtain
 
-[
-(Aoplus B)(Aoplus C) parallel BC.
-]
+$$
+(A \oplus B)(A \oplus C) \parallel BC.
+$$
 
-This is precisely the usual Midsegment Theorem.
+This is the usual Midsegment Theorem. The important point is that the conclusion is not an extra axiom: it emerges from midpoint algebra, non-collinearity, and the parallelogram definition.
 
-## The bridge to GeometryBase
+## The interface with GeometryBase
 
-The project keeps `GeometryBase.lean` unchanged. Its public language uses `IsMidpoint`, `Collinear` and `Geo.Parallel), whereas Suppes uses operations and a primitive collinearity relation.
+The existing library uses the public notions IsMidpoint, Collinear, and Geo.Parallel. Suppes' theory instead uses operations and its own collinearity predicate. The class SuppesMidsegmentBridge makes the translation explicit:
 
-The class `SuppesMidsegmentBridge` records the interpretation between these two languages:
+1. a GeometryBase midpoint is identified with the value of the Suppes midpoint operation;
+2. the two collinearity relations are identified;
+3. derived Suppes parallelism is interpreted as Geo.Parallel.
 
-1. a `GeometryBase` midpoint agrees with the Suppes midpoint operation;
-2. the two collinearity predicates agree;
-3. Suppes parallelism is interpreted as `Geo.Parallel`.
+One clause deals separately with degenerate configurations. Suppes' Definition 3 excludes collinear parallel segments, while the existing Midsegment Theorem is stated without a non-collinearity hypothesis. This is a real difference in the domains of the two formalisms, so the bridge records it openly rather than concealing it inside an automated conversion.
 
-There is one additional clause for the degenerate case. Suppes' Definition 3 deliberately excludes collinear parallel segments, while `MidsegmentTheorem` in the existing library is stated without a non-collinearity hypothesis. The bridge therefore states separately how the ambient geometry treats that case.
+## Role in Finlay's proof
 
-This is not a hidden proof step. It marks exactly where the two formal languages have different domains of application.
+The alternative file FinlayProofSuppes has the same architecture as the stable FinlayProof. It changes only the two uses of the Midsegment Theorem:
 
-## Use in Finlay's proof
+- the midpoints of $AB$ and $AP$ yield $FG \parallel BP$;
+- the midpoints of $AC$ and $AP$ yield $EG \parallel CP$.
 
-`FinlayProofSuppes.lean` has the same overall structure as the stable `FinlayProof.lean`. The only change is at the two places where the proof needs a midsegment parallelism:
+The rest is unchanged. The two parallel relations produce a parallelogram, the diagonals of that parallelogram provide the required midpoint, and collinearity then shows that the relevant line is a median.
 
-- from the midpoints of (AB) and (AP), it obtains (FGparallel BP);
-- from the midpoints of (AC) and (AP), it obtains (EGparallel CP).
+Thus the project now has two comparable explanations of the same Finlay argument: a synthetic construction route and a constructive affine route through Suppes' midpoint geometry.
 
-The rest of Finlay's argument is unchanged: these parallelisms yield a parallelogram, its diagonals give the required midpoint, and the final collinearity establishes the median.
+## Reference
 
-The result is a controlled comparison of two proofs with the same interface and conclusion but different foundational explanations.
+Patrick Suppes, Quantifier-Free Axioms for Constructive Affine Plane Geometry, Synthese 125 (2000), 263-281.
 
-## Files
-
-- `SuppesAxioms.lean`, `SuppesCore.lean`, `SuppesTheorems.lean`: the constructive affine development, now under `Geometry.Suppes`;
-- `MidsegmentParallelSuppes.lean`: the Suppes definition of parallelism, the relevant parallelogram consequence, and `MidsegmentTheoremSuppes`;
-- `FinlayProofSuppes.lean`: the alternative Finlay proof.
-
-The existing `MidsegmentParallel.lean` and `FinlayProof.lean` remain the reference synthetic development.
+The relevant results are Theorem 11 (the midpoint parallelogram), Definition 3 (parallel segments), and Theorem 16(vi) (parallel opposite sides of a primitive parallelogram).

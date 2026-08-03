@@ -17,9 +17,9 @@ development of the library.
 
 ## Project
 
--   \[\[Formalization Strategy\|Formalization-Strategy\]\]
--   \[\[Project Architecture\|Project-Architecture\]\]
--   \[\[Roadmap\|Roadmap\]\]
+-   [[Formalization Strategy|Formalization-Strategy]]
+-   [[Project Architecture|Project-Architecture]]
+-   [[Roadmap|Roadmap]]
 
 ------------------------------------------------------------------------
 
@@ -27,21 +27,17 @@ development of the library.
 
 ### Hilbert
 
--   \[\[Hilbert Derivation Ledger\|Hilbert-Derivation-Ledger\]\]
--   \[\[Hilbert Incidence Layer\|Hilbert-Incidence-Layer\]\]
+-   [[Hilbert Derivation Ledger|Hilbert-Derivation-Ledger]]
+-   [[Hilbert Incidence Layer|Hilbert-Incidence-Layer]]
 
 ### Tarski
 
-Documentation of the Tarski route is currently being reorganized.
+- [[Tarski Geometry and the Finlay Route|Tarski-Geometry-and-the-Finlay-Route]]
 
 ### Suppes
 
--   \[\[Suppes Constructive Affine
-    Geometry\|Suppes-Constructive-Affine-Geometry\]\]
--   \[\[Suppes' Midsegment Theorem and the Alternative Finlay
-    Development\|Suppes'-Midsegment-Theorem-and-the-Alternative-Finlay-Development\]\]
--   \[\[Suppes Parallelism and Parallelogram
-    Recognition\|SuppesParallel-Theory\]\]
+- [[Suppes Constructive Affine Geometry|Suppes-Constructive-Affine-Geometry]]
+- [[Suppes Parallelism and Parallelogram Recognition|SuppesParallel-Theory]]
 
 ------------------------------------------------------------------------
 
@@ -61,9 +57,10 @@ documented on the project website:
 Some wiki pages describe earlier stages of the project architecture and
 are retained as development records.
 
--   \[\[GeometryBase Reference\|GeometryBase-Reference\]\]
--   \[\[Geometry Library\|Geometry-library\]\]
--   \[\[Hilbert Incidence Layer\|Hilbert-Incidence-Layer\]\]
+- [[GeometryBase Reference|GeometryBase-Reference]]
+- [[Geometry Library|Geometry-library]]
+- [[Hilbert Incidence Layer|Hilbert-Incidence-Layer]]
+- [[Suppes' Midsegment Theorem and the Alternative Finlay Development|Suppes'-Midsegment-Theorem-and-the-Alternative-Finlay-Development]]
 
 These pages should not be assumed to describe the current library
 architecture unless explicitly stated.

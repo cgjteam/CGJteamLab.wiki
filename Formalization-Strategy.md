@@ -1,103 +1,322 @@
 # Formalization Strategy
 
-The CGJteam Lab project follows an incremental approach to formalizing synthetic Euclidean geometry.
+CGJteam Lab develops synthetic Euclidean geometry in Lean 4 through
+concrete proof reconstruction.
 
-The objective is not to formalize an existing textbook from beginning to end, but to develop a reusable geometry library driven by concrete mathematical problems.
+The project does not begin by designing a complete universal geometry
+library. Instead, mathematical infrastructure is introduced, tested,
+reduced, and reorganized while formalizing specific classical proofs.
 
-Every new definition, lemma and theorem is introduced because it is required by an actual formal proof.
+The same proof may be reconstructed from different foundations. This
+makes formalization not only a verification task, but also a method for
+studying the logical architecture of geometry.
 
----
+------------------------------------------------------------------------
 
 ## Guiding Principles
 
-The project is based on several principles.
+The current development follows several principles:
 
-- formalize only what is needed;
-- keep the primitive assumptions as small as possible;
-- maximize reusability;
-- preserve compatibility during refactoring;
-- document every important development step.
+-   begin from concrete mathematical proofs;
+-   introduce only infrastructure required by an active development;
+-   keep distinct axiomatic foundations logically independent;
+-   share only genuinely foundation-independent representations;
+-   treat temporary axioms as explicit reconstruction obligations;
+-   preserve useful high-level interfaces while reducing their
+    foundations;
+-   document both successful results and important architectural
+    changes.
 
----
+------------------------------------------------------------------------
 
-## Problem-Driven Development
+## Proof-Driven Development
 
-The project begins with a complete mathematical proof rather than with a complete axiom system.
+A concrete proof determines the initial mathematical requirements.
 
-A concrete theorem determines which geometric concepts are required.
+The first case study is Ian Finlay's synthetic proof of the concurrency
+of the three medians of a triangle.
 
-Only those concepts are introduced into the library.
+Instead of first constructing a complete theory of Euclidean geometry,
+the project asks:
 
-This process naturally reveals the true logical dependencies of the proof.
+> What is actually required to formalize this argument?
 
----
+The answer emerges incrementally.
 
-## Incremental Library Construction
+Definitions, constructions, lemmas, and geometric theories are
+introduced when they become necessary on the proof path.
 
-Library development proceeds in small verified steps.
+This allows the dependency structure of the proof to be discovered
+rather than assumed in advance.
 
-A typical workflow is
+------------------------------------------------------------------------
 
-1. identify the next mathematical dependency;
-2. introduce the required definition;
-3. prove the necessary auxiliary lemmas;
-4. establish the target theorem;
-5. reuse the theorem in higher-level developments.
+## Multiple Foundational Routes
 
-Each completed step becomes part of the reusable geometry library.
+The project currently studies three independent foundations:
 
----
+-   Hilbert geometry,
+-   Tarski geometry,
+-   Suppes' constructive affine geometry.
 
-## Eliminating Axioms
+These routes are not implementations of one common primitive geometry.
 
-Initially, some geometric results may appear as temporary axioms.
+Each begins from a different mathematical language and derives its own
+synthetic interface.
 
-These axioms are not regarded as permanent components of the library.
+The same high-level theorem can therefore be used as a comparative
+experiment:
 
-Whenever a formal proof becomes available, the corresponding axiom is removed.
+``` text
+Hilbert foundation
+        |
+        v
+synthetic interface
+        |
+        v
+Finlay proof
 
-The replacement follows a systematic procedure:
+Tarski foundation
+        |
+        v
+synthetic interface
+        |
+        v
+Finlay proof
 
-1. develop a formal proof;
-2. introduce only the minimal auxiliary lemmas;
-3. preserve the existing public API;
-4. replace the axiom by the proved theorem;
-5. verify the entire project by recompilation.
+Suppes foundation
+        |
+        v
+synthetic interface
+        |
+        v
+Finlay proof
+```
 
-This methodology allows the axiomatic core of the library to decrease continuously.
+The comparison reveals which parts of the proof are structurally stable
+and which depend on the chosen foundation.
 
----
+------------------------------------------------------------------------
 
-## Separation of Concerns
+## Incremental Reconstruction
 
-The project distinguishes between four different kinds of mathematical objects.
+Development proceeds through small verified steps.
 
-- primitive assumptions;
-- geometric definitions;
-- reusable theorems;
-- complete formal proofs.
+A typical reconstruction cycle is:
 
-Maintaining this separation improves modularity and simplifies future extensions of the library.
+1.  identify the next dependency on the active proof path;
+2.  determine its precise mathematical statement;
+3.  check whether it already follows from the local theory;
+4.  introduce only the auxiliary results required for its proof;
+5.  verify the result in Lean;
+6.  rebuild the dependent development;
+7.  record the new dependency structure.
 
----
+This procedure is used both for constructing new theory and for reducing
+temporary assumptions.
+
+------------------------------------------------------------------------
+
+## Temporary Axioms
+
+During reconstruction, a mathematically expected result may temporarily
+be introduced as an axiom.
+
+This is a development device, not a claim that the result belongs to the
+primitive foundation.
+
+A temporary axiom marks a boundary:
+
+``` text
+formalized theory
+      |
+      v
+missing mathematical result
+      |
+      v
+working higher-level proof
+```
+
+Once the higher-level proof is stable, the missing result can be
+investigated independently.
+
+This prevents a difficult lower-level reconstruction from blocking the
+study of the complete synthetic argument.
+
+------------------------------------------------------------------------
+
+## Eliminating Temporary Axioms
+
+A temporary assumption is removed by following its actual dependency
+path.
+
+The procedure is:
+
+1.  isolate the assumption used by the active proof;
+2.  identify the corresponding mathematical theorem;
+3.  inspect known proofs or source literature when necessary;
+4.  list the immediate dependencies of the theorem;
+5.  compare those dependencies with the local library;
+6.  reconstruct only the missing components;
+7.  replace the axiom by a proved theorem;
+8.  rebuild the complete project.
+
+The objective is not simply to reduce the numerical count of `axiom`
+declarations.
+
+The more important goal is to determine the logical status of every
+surviving assumption.
+
+------------------------------------------------------------------------
+
+## Neutral and Euclidean Dependencies
+
+Formalization can expose distinctions that are easily hidden in ordinary
+synthetic arguments.
+
+In particular, the Tarski development requires careful separation
+between:
+
+-   neutral geometry,
+-   derived neutral results,
+-   Euclidean parallelism principles,
+-   consequences of those principles.
+
+A familiar geometric theorem should not be placed in a neutral interface
+merely because it is standard in Euclidean geometry.
+
+When the logical status of a result is unclear, the project treats this
+as a mathematical question requiring separate investigation.
+
+------------------------------------------------------------------------
+
+## External Formalizations and Literature
+
+Existing formal libraries and mathematical sources are used as guides to
+proof structure.
+
+They are not treated as architectures that must be copied.
+
+When a required theorem already exists elsewhere, the useful information
+is often its dependency chain:
+
+``` text
+target theorem
+      |
+      v
+immediate lemmas
+      |
+      v
+foundational results
+```
+
+The local reconstruction then imports the mathematical idea rather than
+the surrounding software architecture.
+
+This approach has been particularly useful in the study of Tarski
+geometry.
+
+------------------------------------------------------------------------
+
+## Interfaces
+
+Each foundational route develops an interface between low-level axioms
+and higher-level synthetic reasoning.
+
+An interface should:
+
+-   expose mathematically meaningful results;
+-   hide unnecessary implementation detail;
+-   remain small enough for its dependencies to be understood;
+-   distinguish proved theorems from deferred assumptions.
+
+Interface similarity does not imply foundational identity.
+
+For example, Hilbert, Tarski, and Suppes may all provide collinearity
+permutation lemmas, but the proofs of those lemmas arise from different
+sources.
+
+Such results therefore remain local unless their proof is genuinely
+representation-independent.
+
+------------------------------------------------------------------------
+
+## Common Infrastructure
+
+The `Common` layer is deliberately small.
+
+A component is moved into `Common` only when it does not depend on the
+mathematical content of Hilbert, Tarski, or Suppes geometry.
+
+Examples include unordered-pair representations and endpoint-reversal
+properties that follow solely from those representations.
+
+The rule is:
+
+> Share representation, not geometric assumptions.
+
+This prevents superficial similarities between the three routes from
+producing artificial dependencies.
+
+------------------------------------------------------------------------
+
+## Refactoring
+
+Refactoring is guided by the active dependency graph.
+
+Code is not preserved merely because it may once have been useful.
+
+When a module has accumulated auxiliary declarations, the project checks
+which of them are actually required by current proofs and their real
+dependencies.
+
+Unused infrastructure can then be removed while the complete project
+build provides a verification test.
+
+This keeps the architecture connected to the mathematics currently
+formalized.
+
+------------------------------------------------------------------------
 
 ## Documentation
 
-Every significant stage of the project is documented.
+The project maintains two complementary forms of documentation.
 
-The documentation consists of
+### Current documentation
 
-- project logs,
-- technical notes,
-- mathematical discussions,
-- architecture descriptions.
+Architecture and reference pages describe the present state of the
+library.
 
-This documentation records not only the final results but also the reasoning behind important design decisions.
+They should be updated when the architecture changes.
 
----
+### Research logs
 
-## Long-Term Vision
+The logs preserve the chronological development of the project.
 
-The long-term objective is a reusable Lean 4 geometry library supported by the smallest possible collection of primitive assumptions.
+They record:
 
-Rather than formalizing isolated theorems, the project aims to build a coherent mathematical infrastructure capable of supporting many independent developments in synthetic geometry.
+-   proof reconstruction,
+-   failed and abandoned approaches,
+-   temporary assumptions,
+-   dependency investigations,
+-   architectural refactorings,
+-   successful axiom eliminations.
+
+Historical logs are therefore not rewritten merely because the current
+architecture has changed.
+
+They document how that architecture emerged.
+
+------------------------------------------------------------------------
+
+## Long-Term Objective
+
+The objective is not a single predetermined minimal axiom system.
+
+The project aims to develop reusable formal theories whose logical
+dependencies are explicit and mathematically justified.
+
+By reconstructing classical proofs across several foundations, CGJteam
+Lab studies how synthetic geometric reasoning can be organized into
+reusable Lean libraries and how different axiomatic systems support the
+same high-level mathematics.

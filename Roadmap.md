@@ -2,27 +2,41 @@
 
 CGJteam Lab is an active research project.
 
-The roadmap is not organized as a fixed sequence of implementation
-stages. The project develops through the reconstruction, comparison, and
-reduction of concrete formal proof routes.
+The roadmap is not a fixed implementation schedule.  It records the
+current research directions exposed by formal proof reconstruction.
 
-The first major case study --- Ian Finlay's proof of the concurrency of
-triangle medians --- has now been reconstructed through three different
-foundations:
+The first major case study, Ian Finlay's proof of the concurrency of the
+triangle medians, established three independent foundational routes:
 
 -   Hilbert,
 -   Tarski,
 -   Suppes.
 
-Current work therefore focuses less on obtaining the first complete
-proof and more on understanding and reducing the mathematical
-infrastructure supporting these formalizations.
+A second major experiment is now active above the Hilbert route:
+
+``` text
+Hilbert foundation
+        |
+        v
+HilbertInterface
+        |
+        v
+Book Zero
+        |
+        v
+Euclid Book I
+```
+
+This development tests Book Zero as a working language for a larger
+corpus of classical synthetic proofs.
 
 ------------------------------------------------------------------------
 
 ## Current State
 
-Three independent proof routes are available.
+The project now has two complementary research structures.
+
+### Comparative foundations
 
 ``` text
 Hilbert  -> Midsegment -> Finlay
@@ -30,108 +44,168 @@ Tarski   -> Midsegment -> Finlay
 Suppes   -> Midsegment -> Finlay
 ```
 
-These routes share a high-level mathematical objective but differ
-substantially in their foundations.
+This branch studies the effect of foundational language on proof
+architecture.
 
-A small `Common` layer provides only representation-independent
+### Book I reconstruction
+
+``` text
+Hilbert -> HilbertInterface -> Book Zero -> Euclid Book I
+```
+
+This branch studies the emergence of reusable synthetic infrastructure
+from a larger proof corpus.
+
+A small `Common` layer remains restricted to representation-independent
 infrastructure.
 
-The project now uses these parallel developments to study:
+------------------------------------------------------------------------
 
--   logical dependencies,
--   interface design,
--   axiom reduction,
--   reusable geometric theories,
--   the relation between different axiomatic foundations.
+## Priority 1 --- Continue the Book I Reconstruction
+
+The active Book I development should continue proposition by proposition
+without predetermining which results must become new infrastructure.
+
+For each proposition the project should record:
+
+-   the classical Euclidean statement;
+-   the historical proof architecture;
+-   the actual Lean dependency path;
+-   the Book Zero and Hilbert results used;
+-   any genuinely new reusable intermediate theorem;
+-   any explicit continuity or existence principle exposed by the
+    reconstruction.
+
+The important objective is not only completion of the proposition
+sequence.
+
+Book I is being used as an empirical test of the working language.
 
 ------------------------------------------------------------------------
 
-## Priority 1 --- Tarski Dependency Reduction
+## Priority 2 --- Evaluate and Refine Book Zero
 
-The current primary investigation is the reduction of the remaining
-assumptions in the Tarski route.
+Book Zero should continue to be refined from actual use.
 
-The active `TarskiInterface` is audited against the actual dependency
-path of `FinlayProofTarski`.
+The project should distinguish:
 
-The workflow is:
+``` text
+frequently reused synthetic operation
+        -> candidate stable Book Zero interface
 
-1.  remove declarations not used by the active proof or its
-    dependencies;
-2.  isolate each surviving deferred assumption;
-3.  identify its mathematical status;
-4.  reconstruct it from the underlying Tarski theory when possible;
-5.  distinguish neutral results from genuinely Euclidean dependencies.
+proof-specific helper
+        -> keep local
 
-Several assumptions have already been eliminated through this process.
+result already available in HilbertInterface
+        -> do not duplicate
+```
 
-The principal remaining problem concerns parallelogram recognition from
-two pairs of opposite strict parallels.
+Particular attention should be paid to recurring operations involving:
 
-This problem is being studied as part of the theory of Euclidean
-parallelism rather than as an isolated interface lemma.
+-   segment order and segment arithmetic,
+-   rays and collinearity transport,
+-   angle transport,
+-   construction and uniqueness,
+-   existence and continuity boundaries.
 
-------------------------------------------------------------------------
+The objective is not to enlarge Book Zero indefinitely.
 
-## Priority 2 --- Euclidean Parallelism
-
-The Tarski reduction has exposed a broader mathematical problem:
-determining the precise role of the Euclidean parallel postulate in the
-parallelogram theory required by Finlay's proof.
-
-The next objectives are:
-
--   identify the exact parallel principle required by the remaining
-    theorem;
--   locate the theorem within the classical theory of Tarski geometry;
--   distinguish neutral parallelism results from Euclidean consequences;
--   reconstruct the required theory in Lean with an explicit logical
-    boundary.
-
-The objective is not merely to eliminate a local axiom, but to represent
-its correct mathematical provenance.
+It is to discover the smallest practical layer that supports ordinary
+synthetic proofs at a useful scale.
 
 ------------------------------------------------------------------------
 
-## Priority 3 --- Suppes Dependency Reduction
+## Priority 3 --- Classical Proof versus Formal Reconstruction
 
-The Suppes route is complete at the level required for the Finlay
-reconstruction, but parts of its parallelism and parallelogram interface
-remain exposed as theoretical assumptions.
+The Book I documentation should continue to distinguish two questions:
 
-Future work includes reconstruction of results corresponding to the
-remaining Suppes affine theory, especially:
+``` text
+Has the Euclidean proposition been reconstructed?
 
--   transitivity properties of `SuppesParallel`,
--   parallelogram recognition,
--   diagonal bisection and related affine consequences.
+Has Euclid's historical proof been reconstructed?
+```
 
-The existing Suppes development provides a stable high-level proof
-against which these reductions can be tested.
+When the formal proof uses a stronger theorem already available in the
+Hilbert foundation, that difference should be documented rather than
+hidden.
 
-------------------------------------------------------------------------
-
-## Priority 4 --- Hilbert Maintenance and Derivation Record
-
-The Hilbert route contains the most extensive derivation record in the
-project.
-
-Its immediate role is not large-scale reconstruction but maintenance:
-
--   keep the Hilbert derivation ledger synchronized with the Lean
-    implementation;
--   preserve the neutral/Euclidean distinction;
--   simplify representation-level dependencies when they can be moved
-    into `Common`;
--   avoid introducing duplicate geometric infrastructure.
-
-Further Hilbert development should be driven by new proof requirements
-rather than by an attempt to formalize the entire Hilbert system in
-advance.
+This comparison is now one of the principal research outputs of the
+Book I branch.
 
 ------------------------------------------------------------------------
 
-## Priority 5 --- Common Infrastructure Audit
+## Priority 4 --- Diagram and Documentation Audit
+
+The proposition documentation should maintain the graphical standard
+developed during the first audit.
+
+A diagram should have a mathematical role.
+
+The project should continue to check diagrams for:
+
+-   hidden intersection assumptions,
+-   unrepresented positional cases,
+-   superposition side choices,
+-   overloaded congruence markings,
+-   repeated snapshots with no distinct logical role.
+
+Lean code excerpts should remain selective and explanatory.
+
+The complete code belongs in the repository.
+
+------------------------------------------------------------------------
+
+## Priority 5 --- Tarski Dependency Reduction
+
+The Tarski route remains an important independent research direction.
+
+The active interface should continue to be audited against the actual
+dependency path of `FinlayProofTarski`.
+
+Remaining assumptions should be classified by mathematical status,
+especially where the neutral/Euclidean boundary is involved.
+
+The theory of Euclidean parallelism exposed by the parallelogram
+recognition problem remains a separate mathematical task.
+
+------------------------------------------------------------------------
+
+## Priority 6 --- Suppes Dependency Reduction
+
+The Suppes route is complete at the high level required for the Finlay
+comparison, but parts of its affine interface remain candidates for
+further reduction.
+
+Future work includes the status of parallelism, parallelogram
+recognition, diagonal bisection, and related affine consequences.
+
+This work should proceed when it contributes new information to the
+comparative study rather than merely expanding the library.
+
+------------------------------------------------------------------------
+
+## Priority 7 --- Hilbert Derivation Maintenance
+
+The Hilbert derivation record should remain synchronized with the active
+Lean implementation.
+
+In addition, new theorems introduced during Book I should be classified
+carefully:
+
+``` text
+foundational Hilbert theorem
+Hilbert interface theorem
+Book Zero operation
+Book I wrapper
+local proof helper
+```
+
+This classification is increasingly important as the Hilbert branch
+grows beyond the original Finlay development.
+
+------------------------------------------------------------------------
+
+## Priority 8 --- Common Infrastructure Audit
 
 The `Common` layer remains deliberately small.
 
@@ -139,10 +213,7 @@ Future additions must satisfy a strict criterion: they must be
 independent of the mathematical foundations of Hilbert, Tarski, and
 Suppes.
 
-The audit will continue when similar declarations appear across several
-interfaces.
-
-Possible outcomes are:
+The rule remains:
 
 ``` text
 same representation property
@@ -153,54 +224,47 @@ different foundational proof
         -> keep local
 ```
 
-This distinction is central to maintaining the independence of the three
-routes.
-
 ------------------------------------------------------------------------
 
-## Priority 6 --- Documentation
+## Priority 9 --- Documentation Synchronization
 
-The documentation is being reorganized to reflect the current
-architecture.
+Current documentation should remain synchronized across:
 
-The main tasks are:
+-   the project website;
+-   `Geometry.md`;
+-   the wiki architecture pages;
+-   Book I proposition documents;
+-   research logs.
 
--   maintain the project website as the chronological research record;
--   keep `Geometry.md` synchronized with the active library;
--   reorganize the Wiki around the current three-route architecture;
--   distinguish current reference material from historical
-    documentation;
--   preserve detailed mathematical notes that remain useful
-    independently of the current code structure.
+The website logs remain chronological.
 
-Older documentation is not automatically deleted.
+The wiki should describe the current architecture.
 
-When it records an important stage of the project, it can be retained
-explicitly as historical material.
+Historical pages should be retained when they document an important
+earlier phase, but should be identified clearly as historical.
 
 ------------------------------------------------------------------------
 
 ## Future Proof Case Studies
 
-Finlay's theorem is the first comparative case study.
+Finlay is the principal comparative case study.
 
-Additional classical synthetic proofs may be introduced when they
-provide a useful test of the existing architecture or require genuinely
-new reusable geometry.
+Book I is now the principal large-corpus test of the Hilbert / Book Zero
+working language.
 
-New case studies should be selected for their ability to expose
-mathematical structure, not simply to increase the number of formalized
-theorems.
+Additional proof case studies should be introduced only when they expose
+new mathematical structure or test a limitation of the existing
+interfaces.
 
-Possible future developments may investigate:
+Possible later directions include:
 
 -   further triangle geometry,
 -   affine constructions,
--   additional parallelogram theory,
+-   additional parallelism theory,
 -   intersections and concurrency,
 -   relationships between neutral and Euclidean results.
 
-These topics are research directions rather than fixed commitments.
+These remain research directions rather than fixed commitments.
 
 ------------------------------------------------------------------------
 
@@ -209,12 +273,16 @@ These topics are research directions rather than fixed commitments.
 The long-term objective is a collection of reusable Lean theories for
 synthetic geometry whose assumptions and dependencies are explicit.
 
-The project does not seek to force Hilbert, Tarski, and Suppes into a
-single foundational system.
+The project does not seek to force Hilbert, Tarski, and Suppes into one
+foundational system.
 
-Instead, it aims to understand how comparable synthetic mathematics
-emerges from different foundations and which reusable structures can
-legitimately be shared.
+It now studies two complementary architectural questions:
 
-The architecture will therefore continue to evolve from formal proof
-analysis rather than from a predetermined universal geometry design.
+``` text
+How does a proof depend on its foundation?
+
+How does a reusable proof language emerge above a foundation?
+```
+
+The architecture will continue to evolve from formal proof analysis
+rather than from a predetermined universal geometry design.

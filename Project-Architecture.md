@@ -1,49 +1,58 @@
 # Project Architecture
 
-CGJteam Lab is organized as a comparative Lean 4 development of
-synthetic Euclidean geometry.
+CGJteam Lab is organized as a comparative and proof-driven Lean 4
+development of synthetic Euclidean geometry.
 
-The current architecture does not impose a single foundational geometry
-on the whole project. Instead, three independent formalization routes
-are developed in parallel:
+The project does not impose a single foundational geometry on the whole
+library.  Three independent foundational routes are developed:
 
 -   Hilbert,
 -   Tarski,
 -   Suppes.
 
-Each route begins from its own primitive language and axiomatic
-structure and develops the geometric interface required by higher-level
-synthetic proofs.
+Each begins from its own primitive language and axiomatic structure and
+develops the geometric interface required by higher-level synthetic
+proofs.
 
 A small `Common` layer contains only infrastructure that is independent
 of these geometric foundations.
+
+The Hilbert route now also supports a second experiment: above
+`HilbertInterface`, a reconstructed **Book Zero** layer is used to
+support a growing reconstruction of Euclid's Book I.
 
 ------------------------------------------------------------------------
 
 ## Architecture Overview
 
-The project has the following global structure:
+The current global structure is:
 
 ``` text
-                         Common
-                           |
-          +----------------+----------------+
-          |                |                |
-          v                v                v
-       Hilbert           Tarski           Suppes
-          |                |                |
-          v                v                v
-      Interface         Interface         Interface
-          |                |                |
-          v                v                v
-        Proofs            Proofs           Proofs
+                           Common
+                             |
+            +----------------+----------------+
+            |                |                |
+            v                v                v
+         Hilbert           Tarski           Suppes
+            |                |                |
+            v                v                v
+        Interface         Interface         Interface
+          /   \              |                |
+         /     \             v                v
+        v       v         Finlay           Finlay
+     Finlay   Book Zero
+                |
+                v
+          Euclid Book I
+                |
+                v
+      proof-language analysis
 ```
 
-The three routes are intentionally independent.
+The three foundational routes remain intentionally independent.
 
-Their interfaces may expose mathematically analogous concepts such as
-midpoint, collinearity, parallelism, or parallelograms, but these
-concepts can have different logical origins in each foundation.
+The Book Zero / Book I branch is not a fourth foundation.  It is a
+higher-level development built over the Hilbert foundation.
 
 ------------------------------------------------------------------------
 
@@ -74,7 +83,7 @@ geometric theory.
 The Hilbert route develops synthetic geometry from a Hilbert-style
 axiomatic foundation.
 
-Its architecture separates:
+Its foundational architecture is:
 
 ``` text
 HilbertCore
@@ -84,24 +93,102 @@ HilbertAxioms
     |
     v
 HilbertInterface
-    |
-    v
-MidsegmentParallel
-    |
-    v
-FinlayProof
 ```
 
-The route uses points, lines, incidence, order, congruence, and the
-Euclidean parallel principle through an explicit hierarchy of Hilbert
-classes.
+Above that interface the route now has two important high-level branches:
 
-Higher-level synthetic notions are exposed through `HilbertInterface`.
+``` text
+                    HilbertInterface
+                     /            \
+                    /              \
+                   v                v
+          MidsegmentParallel    HilbertBookZero
+                   |                |
+                   v                v
+              FinlayProof      Euclid Book I
+```
 
-The Hilbert development also serves as the most detailed derivational
+The first branch remains the original Hilbert route to Finlay's theorem.
+
+The second branch tests whether a sufficiently rich intermediate layer
+of elementary synthetic results can support a larger corpus of
+Euclidean proofs.
+
+The Hilbert development also remains the most detailed derivational
 route in the project: many results originally introduced provisionally
 have been reconstructed from Hilbert's axioms and recorded in the
 Hilbert derivation documentation.
+
+------------------------------------------------------------------------
+
+## Book Zero
+
+`HilbertBookZero.lean` is an intermediate synthetic layer above the
+Hilbert foundation.
+
+It is not an additional axiomatic system.
+
+Its purpose is to package recurring elementary arguments involving:
+
+-   collinearity,
+-   betweenness,
+-   segment congruence,
+-   strict segment comparison,
+-   rays,
+-   segment construction and layoff,
+-   elementary uniqueness and transport principles.
+
+The intended architecture is:
+
+``` text
+Hilbert axioms
+      |
+      v
+Hilbert interface
+      |
+      v
+Book Zero
+      |
+      v
+ordinary synthetic proof steps
+```
+
+Book Zero is therefore evaluated by use, not only by theorem count.
+
+A result belongs naturally to this layer when it lets later proofs
+reason with a recognizable synthetic operation instead of repeatedly
+descending to low-level incidence, order, or congruence arguments.
+
+------------------------------------------------------------------------
+
+## Euclid Book I Route
+
+The Book I reconstruction is built over the Hilbert and Book Zero
+layers.
+
+Its purpose is not simply to accumulate formally verified propositions.
+
+It is used to study:
+
+-   whether Book Zero behaves as a practical working language,
+-   which classical constructions collapse to reusable interface
+    operations,
+-   which propositions require genuinely new intermediate geometry,
+-   how formal dependency order differs from Euclid's textual order,
+-   where a formal reconstruction uses a proof architecture different
+    from Euclid's historical proof.
+
+This gives Book I a different architectural role from Finlay.
+
+``` text
+Finlay:
+compare foundations
+
+Book I:
+test the reusable synthetic language
+```
+
+See [[Euclid Book I Reconstruction|Euclid-Book-I-Reconstruction]].
 
 ------------------------------------------------------------------------
 
@@ -131,19 +218,13 @@ FinlayProofTarski
 Collinearity, midpoint, strict parallelism, and parallelogram structure
 are derived from this foundation.
 
-The current Tarski development is also used as a dependency-reduction
+The Tarski development has also been used as a dependency-reduction
 experiment.
 
-The active interface is audited against the real dependency path of
-`FinlayProofTarski`. Unused declarations are removed, while surviving
-assumptions are investigated individually to determine whether they are:
-
--   consequences of neutral Tarski geometry,
--   derived results still awaiting formal reconstruction,
--   or consequences of an explicitly Euclidean parallelism principle.
-
-This makes the neutral/Euclidean boundary part of the architectural
-analysis rather than hiding it inside a high-level interface.
+Surviving assumptions are investigated individually to determine
+whether they are consequences of neutral Tarski geometry, derived
+results still awaiting reconstruction, or consequences of an explicitly
+Euclidean parallelism principle.
 
 ------------------------------------------------------------------------
 
@@ -153,14 +234,10 @@ The Suppes route follows Patrick Suppes' constructive affine approach.
 
 Its basic language differs substantially from both Hilbert and Tarski.
 
-The central primitive operations are:
+The central primitive operations are midpoint and doubling, together
+with primitive collinearity.
 
--   midpoint,
--   doubling,
-
-together with primitive collinearity.
-
-The route develops:
+The route develops schematically as:
 
 ``` text
 SuppesCore
@@ -178,12 +255,8 @@ MidsegmentParallelSuppes
 FinlayProofSuppes
 ```
 
-Parallelism is not primitive. It is reconstructed from the midpoint and
-primitive-parallelogram theory.
-
-This route therefore provides a useful comparison with the
-incidence-based Hilbert development and the betweenness/congruence-based
-Tarski development.
+Parallelism is reconstructed from midpoint and primitive-parallelogram
+theory.
 
 ------------------------------------------------------------------------
 
@@ -194,47 +267,65 @@ Each foundation has its own interface layer.
 The purpose of an interface is to expose reusable synthetic geometry
 while hiding low-level foundational details.
 
-Typical interface concepts include:
-
--   collinearity transformations,
--   midpoint properties,
--   parallelism,
--   parallelograms,
--   median constructions.
-
 Similar interface declarations are not automatically moved into
 `Common`.
 
 A declaration is shared only when its proof depends solely on a common
 representation.
 
-For example, endpoint reversal of an unordered segment is
-representation-level infrastructure and can be shared.
+The Hilbert development now shows an additional kind of interface
+boundary:
 
-By contrast, permutations of collinearity remain local because their
-proofs arise differently in the Hilbert, Tarski, and Suppes foundations.
+``` text
+Hilbert foundation
+      |
+HilbertInterface
+      |
+Book Zero
+      |
+Book I
+```
+
+Here the issue is no longer sharing between foundations.  It is finding
+the correct granularity of reusable synthetic reasoning above one
+foundation.
 
 ------------------------------------------------------------------------
 
-## Proof-Driven Development
+## Two Experimental Roles
 
-The architecture is developed from concrete formal proofs rather than
-from a predetermined universal geometry API.
+The project now has two complementary proof-driven experiments.
 
-The principal case study is Ian Finlay's synthetic proof of the
-concurrency of the three medians of a triangle.
+### Comparative foundation experiment
 
-Each route asks the same architectural question:
+Finlay's theorem is used to compare:
 
-> What mathematical infrastructure is actually required to reconstruct
-> this proof from the chosen foundation?
+``` text
+Hilbert
+Tarski
+Suppes
+```
 
-This produces three independent dependency paths leading to comparable
-high-level geometry.
+The question is:
 
-The comparison reveals which parts of the synthetic argument are
-genuinely foundation-independent and which depend on the internal logic
-of a particular axiomatic system.
+> How does the same synthetic argument change when reconstructed over
+> different foundations?
+
+### Proof-language experiment
+
+Euclid's Book I is used to test the Hilbert / Book Zero stack.
+
+The question is:
+
+> Which intermediate concepts and theorems make a larger corpus of
+> classical synthetic geometry reusable and structurally transparent?
+
+These experiments should not be conflated.
+
+The first compares foundations.
+
+The second studies the scale and organization of a derived proof
+language.
 
 ------------------------------------------------------------------------
 
@@ -255,19 +346,20 @@ The reduction process is:
 5.  replace the assumption by a theorem when possible;
 6.  rebuild the complete development.
 
-This method has been used extensively in the Hilbert and Tarski routes.
+The same dependency discipline is now also applied upward.
 
-It allows a working high-level proof to remain stable while its
-foundational dependencies are progressively clarified.
+When a Book I proposition becomes unexpectedly long, the development
+asks whether the proof has exposed a reusable intermediate theorem that
+belongs in the Hilbert interface or Book Zero.
 
 ------------------------------------------------------------------------
 
 ## Current Architectural Principle
 
-The project no longer aims to place Hilbert, Tarski, and Suppes under
-one common geometric foundation.
+The project does not aim to place Hilbert, Tarski, and Suppes under one
+common geometric foundation.
 
-The current principle is:
+The current principle remains:
 
 ``` text
 share representations when they are genuinely common;
@@ -275,8 +367,12 @@ keep geometric foundations independent;
 compare them through their derived interfaces and proofs.
 ```
 
-This preserves the mathematical identity of each axiomatic system while
-still allowing useful infrastructure to be shared.
+The Book Zero experiment adds a second principle:
+
+``` text
+extract reusable synthetic operations from actual proof use;
+test them on a larger proof corpus before treating them as stable API.
+```
 
 ------------------------------------------------------------------------
 
@@ -285,19 +381,13 @@ still allowing useful infrastructure to be shared.
 The architecture described here represents the current organization of
 the project.
 
-The research logs serve a different purpose.
+The research logs record the chronological development of the
+formalization, including abandoned approaches, provisional axioms,
+dependency investigations, refactorings, and successful reductions.
 
-They record the chronological development of the formalization,
-including:
+Recent logs also record the emergence of Book Zero as a working layer,
+the distinction between classical proofs and formal reconstructions, and
+the use of diagrams as instruments of proof analysis.
 
--   abandoned approaches,
--   provisional axioms,
--   dependency investigations,
--   refactorings,
--   successful reductions.
-
-Consequently, older logs and historical wiki pages may describe
-architectures that have since been replaced.
-
-They remain part of the research record but should not be interpreted as
-descriptions of the current library unless explicitly stated.
+Older logs and historical wiki pages may describe architectures that
+have since been replaced.

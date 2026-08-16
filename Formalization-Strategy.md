@@ -4,12 +4,14 @@ CGJteam Lab develops synthetic Euclidean geometry in Lean 4 through
 concrete proof reconstruction.
 
 The project does not begin by designing a complete universal geometry
-library. Instead, mathematical infrastructure is introduced, tested,
-reduced, and reorganized while formalizing specific classical proofs.
+library.  Mathematical infrastructure is introduced, tested, reduced,
+and reorganized while formalizing specific classical proofs.
 
-The same proof may be reconstructed from different foundations. This
-makes formalization not only a verification task, but also a method for
-studying the logical architecture of geometry.
+Formalization is used in two complementary ways:
+
+-   to compare how one proof behaves over different foundations;
+-   to discover a reusable intermediate language from a larger corpus of
+    classical proofs.
 
 ------------------------------------------------------------------------
 
@@ -24,6 +26,11 @@ The current development follows several principles:
 -   treat temporary axioms as explicit reconstruction obligations;
 -   preserve useful high-level interfaces while reducing their
     foundations;
+-   distinguish reconstruction of a theorem from reconstruction of its
+    historical proof;
+-   test intermediate theorem layers by using them in later proofs;
+-   use diagrams to audit geometric configurations and hidden
+    assumptions;
 -   document both successful results and important architectural
     changes.
 
@@ -31,29 +38,30 @@ The current development follows several principles:
 
 ## Proof-Driven Development
 
-A concrete proof determines the initial mathematical requirements.
-
-The first case study is Ian Finlay's synthetic proof of the concurrency
+The first case study was Ian Finlay's synthetic proof of the concurrency
 of the three medians of a triangle.
 
-Instead of first constructing a complete theory of Euclidean geometry,
-the project asks:
+That experiment asked:
 
-> What is actually required to formalize this argument?
+> What mathematical infrastructure is actually required to formalize
+> this argument?
 
-The answer emerges incrementally.
+The answer emerged incrementally through the Hilbert, Tarski, and Suppes
+routes.
 
-Definitions, constructions, lemmas, and geometric theories are
-introduced when they become necessary on the proof path.
+The current Book I development asks a second question:
 
-This allows the dependency structure of the proof to be discovered
-rather than assumed in advance.
+> Once a substantial elementary interface exists, does it form a useful
+> language for a larger corpus of classical synthetic geometry?
+
+Euclid's propositions therefore serve not only as formalization targets,
+but as tests of the scale and reusability of the derived theory.
 
 ------------------------------------------------------------------------
 
 ## Multiple Foundational Routes
 
-The project currently studies three independent foundations:
+The project studies three independent foundations:
 
 -   Hilbert geometry,
 -   Tarski geometry,
@@ -64,8 +72,7 @@ These routes are not implementations of one common primitive geometry.
 Each begins from a different mathematical language and derives its own
 synthetic interface.
 
-The same high-level theorem can therefore be used as a comparative
-experiment:
+Finlay's theorem remains the main comparative experiment:
 
 ``` text
 Hilbert foundation
@@ -98,6 +105,78 @@ and which depend on the chosen foundation.
 
 ------------------------------------------------------------------------
 
+## Book Zero as a Working Layer
+
+Above the Hilbert route, Book Zero provides a second kind of experiment.
+
+``` text
+Hilbert foundation
+        |
+        v
+HilbertInterface
+        |
+        v
+HilbertBookZero
+        |
+        v
+Euclid Book I
+```
+
+Book Zero is not evaluated merely as a collection of true elementary
+theorems.
+
+Its purpose is operational.
+
+A useful Book Zero result should allow a later proof to express an
+ordinary synthetic step directly:
+
+``` text
+low-level incidence/order/congruence reasoning
+                 |
+                 v
+        reusable synthetic operation
+                 |
+                 v
+            Book I proof
+```
+
+The reconstruction of Book I therefore provides empirical evidence about
+which elementary theorems deserve to become stable infrastructure.
+
+------------------------------------------------------------------------
+
+## Theorem Reconstruction and Historical Proof Reconstruction
+
+A central distinction emerged during the Book I development.
+
+The following are different tasks:
+
+``` text
+prove the theorem corresponding to Euclid I.n
+
+formalize Euclid's own proof of I.n
+```
+
+A proposition may be an immediate consequence of a stronger Hilbert or
+Book Zero theorem even when Euclid proves it through a long construction.
+
+For example, a classical construction may become:
+
+-   a layoff theorem,
+-   a midpoint-existence theorem,
+-   SAS, SSS, or ASA,
+-   an angle-construction theorem,
+-   a uniqueness result.
+
+The documentation therefore records both architectures when they differ.
+
+This is not treated as a defect in the reconstruction.
+
+The difference itself is evidence about how synthetic geometry is
+reorganized by the chosen formal foundation.
+
+------------------------------------------------------------------------
+
 ## Incremental Reconstruction
 
 Development proceeds through small verified steps.
@@ -110,10 +189,14 @@ A typical reconstruction cycle is:
 4.  introduce only the auxiliary results required for its proof;
 5.  verify the result in Lean;
 6.  rebuild the dependent development;
-7.  record the new dependency structure.
+7.  record the new dependency structure;
+8.  decide whether the new result is local or genuinely reusable.
 
-This procedure is used both for constructing new theory and for reducing
-temporary assumptions.
+For Book I, step 8 is especially important.
+
+A proposition-specific difficulty may reveal a missing Book Zero
+operation.  Conversely, a short wrapper may show that the required
+mathematics is already present at a lower layer.
 
 ------------------------------------------------------------------------
 
@@ -125,23 +208,11 @@ be introduced as an axiom.
 This is a development device, not a claim that the result belongs to the
 primitive foundation.
 
-A temporary axiom marks a boundary:
+A temporary axiom marks a boundary between the reconstructed theory and a
+missing mathematical result.
 
-``` text
-formalized theory
-      |
-      v
-missing mathematical result
-      |
-      v
-working higher-level proof
-```
-
-Once the higher-level proof is stable, the missing result can be
+Once the high-level proof is stable, the missing result can be
 investigated independently.
-
-This prevents a difficult lower-level reconstruction from blocking the
-study of the complete synthetic argument.
 
 ------------------------------------------------------------------------
 
@@ -150,22 +221,11 @@ study of the complete synthetic argument.
 A temporary assumption is removed by following its actual dependency
 path.
 
-The procedure is:
-
-1.  isolate the assumption used by the active proof;
-2.  identify the corresponding mathematical theorem;
-3.  inspect known proofs or source literature when necessary;
-4.  list the immediate dependencies of the theorem;
-5.  compare those dependencies with the local library;
-6.  reconstruct only the missing components;
-7.  replace the axiom by a proved theorem;
-8.  rebuild the complete project.
-
 The objective is not simply to reduce the numerical count of `axiom`
 declarations.
 
 The more important goal is to determine the logical status of every
-surviving assumption.
+surviving assumption and to place it at the correct mathematical layer.
 
 ------------------------------------------------------------------------
 
@@ -174,19 +234,15 @@ surviving assumption.
 Formalization can expose distinctions that are easily hidden in ordinary
 synthetic arguments.
 
-In particular, the Tarski development requires careful separation
-between:
+The Tarski development requires careful separation between neutral
+geometry and Euclidean parallelism.
 
--   neutral geometry,
--   derived neutral results,
--   Euclidean parallelism principles,
--   consequences of those principles.
+The Hilbert / Book I development exposes a related but different issue:
+some classical constructions require explicit existence or continuity
+principles that are visually suppressed in ordinary diagrams.
 
-A familiar geometric theorem should not be placed in a neutral interface
-merely because it is standard in Euclidean geometry.
-
-When the logical status of a result is unclear, the project treats this
-as a mathematical question requiring separate investigation.
+Such questions are treated as mathematical dependencies, not as
+implementation details.
 
 ------------------------------------------------------------------------
 
@@ -197,8 +253,7 @@ proof structure.
 
 They are not treated as architectures that must be copied.
 
-When a required theorem already exists elsewhere, the useful information
-is often its dependency chain:
+The useful information is typically:
 
 ``` text
 target theorem
@@ -210,11 +265,55 @@ immediate lemmas
 foundational results
 ```
 
-The local reconstruction then imports the mathematical idea rather than
-the surrounding software architecture.
+For the Book I documentation, classical sources and modern study notes
+are also used to verify what the historical construction actually does
+and which positional or existence assumptions a diagram may hide.
 
-This approach has been particularly useful in the study of Tarski
-geometry.
+------------------------------------------------------------------------
+
+## Diagrams as Proof Analysis
+
+Diagrams are not treated merely as illustrations.
+
+The working rule is:
+
+> A figure should represent a geometrically distinct configuration or
+> clarify a logically significant step.
+
+The graphical audit asks:
+
+-   which relations are hypotheses;
+-   which are conclusions;
+-   whether the figure represents one positional case or all cases;
+-   whether an intersection or extension is being assumed visually;
+-   whether the formal Lean proof actually uses the displayed
+    configuration.
+
+Repeated snapshots that merely add one construction object are normally
+removed.
+
+Geometric TikZ figures and logical dependency diagrams have different
+roles and are kept separate.
+
+------------------------------------------------------------------------
+
+## Code Presentation
+
+The repository is the archival source for complete Lean proofs.
+
+Documentation therefore does not reproduce long theorem bodies merely
+because they exist.
+
+A code excerpt is included when it explains a mathematical transition:
+
+-   a decisive interface call;
+-   a definitional collapse;
+-   a uniqueness principle;
+-   an important change of proof architecture;
+-   nontrivial formal bookkeeping that clarifies the geometry.
+
+This keeps documentation analytical rather than duplicating the source
+repository.
 
 ------------------------------------------------------------------------
 
@@ -223,40 +322,27 @@ geometry.
 Each foundational route develops an interface between low-level axioms
 and higher-level synthetic reasoning.
 
-An interface should:
+The Book Zero experiment adds another interface-design question:
 
--   expose mathematically meaningful results;
--   hide unnecessary implementation detail;
--   remain small enough for its dependencies to be understood;
--   distinguish proved theorems from deferred assumptions.
+> What should be exposed as a reusable synthetic operation above the
+> Hilbert interface?
 
-Interface similarity does not imply foundational identity.
+The answer is not fixed in advance.
 
-For example, Hilbert, Tarski, and Suppes may all provide collinearity
-permutation lemmas, but the proofs of those lemmas arise from different
-sources.
-
-Such results therefore remain local unless their proof is genuinely
-representation-independent.
+It is inferred from repeated use across the Book I corpus.
 
 ------------------------------------------------------------------------
 
 ## Common Infrastructure
 
-The `Common` layer is deliberately small.
+The `Common` layer remains deliberately small.
 
 A component is moved into `Common` only when it does not depend on the
 mathematical content of Hilbert, Tarski, or Suppes geometry.
 
-Examples include unordered-pair representations and endpoint-reversal
-properties that follow solely from those representations.
-
-The rule is:
+The rule remains:
 
 > Share representation, not geometric assumptions.
-
-This prevents superficial similarities between the three routes from
-producing artificial dependencies.
 
 ------------------------------------------------------------------------
 
@@ -266,15 +352,11 @@ Refactoring is guided by the active dependency graph.
 
 Code is not preserved merely because it may once have been useful.
 
-When a module has accumulated auxiliary declarations, the project checks
-which of them are actually required by current proofs and their real
-dependencies.
+The same principle applies to documentation and proof helpers.
 
-Unused infrastructure can then be removed while the complete project
-build provides a verification test.
-
-This keeps the architecture connected to the mathematics currently
-formalized.
+If a theorem is repeatedly useful across Book I, it may be promoted to a
+stable interface layer.  If it is tied to one proof configuration, it
+remains local.
 
 ------------------------------------------------------------------------
 
@@ -287,25 +369,16 @@ The project maintains two complementary forms of documentation.
 Architecture and reference pages describe the present state of the
 library.
 
-They should be updated when the architecture changes.
-
 ### Research logs
 
 The logs preserve the chronological development of the project.
 
-They record:
-
--   proof reconstruction,
--   failed and abandoned approaches,
--   temporary assumptions,
--   dependency investigations,
--   architectural refactorings,
--   successful axiom eliminations.
-
-Historical logs are therefore not rewritten merely because the current
+Historical logs are not rewritten merely because the current
 architecture has changed.
 
-They document how that architecture emerged.
+The Book I proposition documents form a third, proposition-level record:
+they compare classical proof, formal reconstruction, geometric diagram,
+and the actual Lean dependency structure.
 
 ------------------------------------------------------------------------
 
@@ -316,7 +389,18 @@ The objective is not a single predetermined minimal axiom system.
 The project aims to develop reusable formal theories whose logical
 dependencies are explicit and mathematically justified.
 
-By reconstructing classical proofs across several foundations, CGJteam
-Lab studies how synthetic geometric reasoning can be organized into
-reusable Lean libraries and how different axiomatic systems support the
-same high-level mathematics.
+The current experiments study both:
+
+``` text
+foundation -> derived geometry -> proof
+```
+
+and
+
+``` text
+derived geometry -> reusable proof language -> larger proof corpus
+```
+
+Together these provide a way to study not only whether classical
+geometry can be formalized, but how its synthetic reasoning should be
+organized in Lean.
